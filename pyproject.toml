@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pvpipe"
+version = "0.1.0"
+description = "Phone-native video pipeline: HDR tone-mapping, cross-fade assembly and EBU R128 loudness normalisation, all driven through ffmpeg."
+readme = "pvpipe/README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "SamuelYangRuchi" }]
+keywords = ["ffmpeg", "video", "hdr", "android", "loudness", "pipeline"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.scripts]
+pvpipe = "pvpipe.cli:main"
+
+[project.urls]
+Repository = "https://github.com/SamuelYangRuchi/dsh-workspace"
+
+[tool.setuptools]
+packages = ["pvpipe"]

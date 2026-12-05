@@ -13,3 +13,11 @@ Thumbs.db
 # 临时文件
 /_*.json
 /_*.html
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/

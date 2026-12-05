@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          ffmpeg -version | head -1
+
+      - name: Install pvpipe
+        run: python -m pip install -e .
+
+      - name: Show ffmpeg capabilities
+        run: pvpipe caps
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t . -v
+
+      - name: End-to-end demo (synthetic footage)
+        run: pvpipe demo --outdir build/demo --size 320x568 --duration 2
+
+      - name: Upload demo artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: pvpipe-demo-py${{ matrix.python }}
+          if-no-files-found: ignore
+          path: |
+            build/demo/final.mp4
+            build/demo/cover.jpg
+            build/demo/contact-sheet.jpg
+            build/demo/report.json
