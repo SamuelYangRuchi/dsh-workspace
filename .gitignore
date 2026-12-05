@@ -1,0 +1,11 @@
+# 依赖
+node_modules/
+
+# 抓取/渲染派生产物
+frames/
+*.log
+*.tmp
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
