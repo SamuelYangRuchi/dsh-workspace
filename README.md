@@ -1,36 +1,61 @@
-# DSH 手机工作区同步
+# DSH Workspace
 
-> 由 DeepSeek Harness（Android）从手机本地工作区挑选同步 · 仓库私有
-> 首次同步：2026-12-05 · 账号 `SamuelYangRuchi`
+**AI automation experiments built entirely on an Android phone** — no laptop involved.
+一个跑在 Android 手机上的工作区：视频自动剪辑流水线、X/Twitter 数据抓取调研、游戏资源解包脚本。
 
-## 这是什么
+> Author: [SamuelYangRuchi](https://github.com/SamuelYangRuchi) · 2026
+> Runtime: Android 11+ · Node.js · ffmpeg (GPL build) · [DeepSeek Harness](https://deepseek.com) as the agent
 
-手机上的个人工作区 `个性化潮玩！` 里值得做版本管理的那部分：调研笔记、POC 脚本、成片记录。
-纯抓取缓存、大体积素材、二进制工具没有同步进来（见下方「未同步」）。
+---
 
-## 目录
+## Highlights
 
-| 路径 | 内容 |
+### 1. 手机端一键出片：HDR 素材 → 竖屏成片
+
+从相册里最长的 HDR 素材直接产出可发布的 1080×1920 成片，全流程在手机 ffmpeg 上完成：
+
+- **HDR (HLG) → SDR 色调映射**：`zscale + tonemap=hable`，解决 HDR 素材发灰/过曝
+- **多段精选 + 0.6s 交叉淡化**：83 秒素材里挑 8 段串成 54.7 秒
+- **配乐现场合成**：纯 Python 生成 55 秒 C 大调钢琴 + 弦乐，不依赖曲库/版权
+- **响度归一**：`-16 LUFS / TP -1.5 dB`，手机外放与各平台通吃
+- **中文字幕烧录**：ASS + Noto CJK，片头标题 / 中段文案淡入淡出
+- **低负载渲染**：`nice 19` + 2 线程，手机上跑不烫手
+
+记录见 [`成片/说明.md`](成片/说明.md)，可复用的 POC 脚本见 [`调研/poc/`](调研/poc/)。
+
+### 2. 视频理解与剪辑工具链调研
+
+面向「在手机上把视频看懂再剪出来」的完整调研：模型能力、工具边界、成本与可行性，附总报告。
+见 [`调研/`](调研/) — 媒体工具链 / 总报告 / 插件与能力。
+
+### 3. X (Twitter) 帖子抓取方案调研
+
+横向对比 6 条抓取路径（官方 xAI `x_search` API、第三方 MCP server、浏览器注入等），标注每条的
+**计费**（如 `$5/1k posts + $10/1k 用户资料`）、**准入门槛**（OAuth Client ID / API Key）和合规风险。
+见 [`X帖子抓取插件调研.md`](X帖子抓取插件调研.md)。
+
+### 4. 二进制资源解包
+
+`LZ4` 压缩的 RPG Maker `.rvdata2` 数据解包脚本（Python 实现），见 [`脚本/unlz4.py`](脚本/unlz4.py)。
+
+---
+
+## Layout
+
+| Path | What |
 |---|---|
-| `X帖子抓取插件调研.md` | X（Twitter）帖子抓取插件的调研 |
-| `调研/` | 视频理解与剪辑工具链调研、总报告、插件与能力梳理 |
-| `调研/poc/` | ffmpeg 剪辑 POC 脚本（探测 / 抽取 / 硬字幕 / bench / 安装） |
-| `成片/说明.md` | 成片《池 塘 边》一键出片记录（参数、响度、字幕方案） |
-| `脚本/unlz4.py` | LZ4 解包脚本 |
-| `work/package.json` | 临时 Node 工程的依赖声明（`node_modules` 未同步） |
+| `调研/` | 视频理解与剪辑工具链调研、总报告、插件能力梳理 |
+| `调研/poc/` | ffmpeg 剪辑 POC 脚本（probe / extract / edit / 硬字幕 / bench / 安装） |
+| `成片/说明.md` | 一次完整出片的参数与结果记录 |
+| `X帖子抓取插件调研.md` | X 数据抓取路径横向对比与计费 |
+| `脚本/unlz4.py` | LZ4 解包 |
+| `work/package.json` | 临时 Node 工程依赖声明（`node_modules` 未提交） |
 
-## 未同步（有意排除）
+## Local-only (intentionally not committed)
 
-| 内容 | 大小 | 原因 |
-|---|---|---|
-| `hl_lb.json` 等抓取缓存 | 37 MB | 一次性抓取结果，可重抓 |
-| `调研/poc/frames/` + `sheet.png` | 17 MB | 成片预览帧，派生产物 |
-| `savework/` | 13 MB | RPG Maker 存档数据（`.rvdata2`） |
-| `tools/7zz`、`7zzs` | 5.3 MB | 第三方二进制 |
-| `work/node_modules/` | 5.5 MB | 可由 `npm i` 还原 |
-| 根目录 html/txt/json | — | 抓网页留下的中间文件 |
+抓取缓存（`hl_lb.json` 37 MB）、预览帧（17 MB）、RPG Maker 存档（13 MB）、第三方二进制
+（`7zz` 5.3 MB）、`node_modules/`、抓网页留下的中间 html/txt —— 都可再生成，不进仓库。
 
-## 维护
+## License
 
-- 本地克隆：`/data/user/0/com.deepseek.harness/files/gh/dsh-workspace`
-- 推送凭据用 token 临时注入，**不要**把 token 写进仓库或 `.git/config`
+MIT — see [`LICENSE`](LICENSE).
